@@ -160,10 +160,8 @@ func _unhandled_input(evento: InputEvent) -> void:
 		return
 	elif evento.is_action_pressed("reiniciar"):
 		_reiniciar()
-	elif evento.is_action_pressed("cambiar_personaje"):
-		Juego.cambiar_personaje()
-		Juego.intentos = 1
-		get_tree().reload_current_scene()
+	elif evento.is_action_pressed("volver_menu"):
+		get_tree().change_scene_to_file("res://scenes/menu_personaje.tscn")
 
 
 func _reiniciar() -> void:
@@ -173,4 +171,4 @@ func _reiniciar() -> void:
 
 func _actualizar_info() -> void:
 	var datos := Juego.datos_personaje()
-	info.text = "%s  ·  Intento %d  ·  Tab: cambiar personaje  ·  R: reiniciar" % [datos["nombre"], Juego.intentos]
+	info.text = "%s  ·  Intento %d  ·  Esc: menú  ·  R: reiniciar" % [datos["nombre"], Juego.intentos]
