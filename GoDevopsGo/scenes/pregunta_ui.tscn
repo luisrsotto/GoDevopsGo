@@ -1,0 +1,67 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/pregunta_ui.gd" id="1_script"]
+
+[node name="PreguntaUI" type="CanvasLayer"]
+layer = 10
+visible = false
+script = ExtResource("1_script")
+
+[node name="Fondo" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="Panel" type="PanelContainer" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -270.0
+offset_top = -165.0
+offset_right = 270.0
+offset_bottom = 165.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margen" type="MarginContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="Caja" type="VBoxContainer" parent="Panel/Margen"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Quien" type="Label" parent="Panel/Margen/Caja"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.4, 1)
+theme_override_font_sizes/font_size = 11
+text = "Usuario te pregunta:"
+
+[node name="Pregunta" type="Label" parent="Panel/Margen/Caja"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Pregunta"
+autowrap_mode = 3
+
+[node name="Opciones" type="VBoxContainer" parent="Panel/Margen/Caja"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Tiempo" type="ProgressBar" parent="Panel/Margen/Caja"]
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+show_percentage = false
+
+[node name="Resultado" type="Label" parent="Panel/Margen/Caja"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Resultado"
+autowrap_mode = 3

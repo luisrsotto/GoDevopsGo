@@ -1,0 +1,91 @@
+{
+  "nivel": 1,
+  "tema": "Soporte de equipos",
+  "formato": "correcta = posición de la opción correcta, empezando en 0",
+  "preguntas": [
+    {
+      "id": "n1-001",
+      "pregunta": "La impresora dice 'sin conexión' pero está prendida. ¿Qué revisás primero?",
+      "opciones": ["Reinstalo Windows", "El cable o la red de la impresora", "Cambio el tóner", "Compro otra impresora"],
+      "correcta": 1,
+      "explicacion": "Lo primero es lo físico: cable, Wi-Fi o IP de la impresora."
+    },
+    {
+      "id": "n1-002",
+      "pregunta": "¿Qué combinación de teclas abre el Administrador de tareas en Windows?",
+      "opciones": ["Ctrl + Shift + Esc", "Alt + F4", "Ctrl + Z", "Windows + L"],
+      "correcta": 0,
+      "explicacion": "Ctrl + Shift + Esc lo abre directo."
+    },
+    {
+      "id": "n1-003",
+      "pregunta": "La PC está lentísima. ¿Qué mirás para ver qué consume recursos?",
+      "opciones": ["El fondo de pantalla", "La fecha y hora", "El Administrador de tareas", "El volumen"],
+      "correcta": 2,
+      "explicacion": "Ahí ves CPU, memoria y disco por proceso."
+    },
+    {
+      "id": "n1-004",
+      "pregunta": "¿Qué significa que un disco sea SSD?",
+      "opciones": ["Que es un disco con partes que giran", "Que es de estado sólido, sin partes móviles", "Que es un disco externo", "Que es un CD"],
+      "correcta": 1,
+      "explicacion": "SSD = Solid State Drive: memoria flash, mucho más rápido que un HDD."
+    },
+    {
+      "id": "n1-005",
+      "pregunta": "Un usuario dice que 'no anda internet'. ¿Qué comando usás para ver si llega a un servidor?",
+      "opciones": ["ping", "dir", "format", "shutdown"],
+      "correcta": 0,
+      "explicacion": "ping manda paquetes y te dice si hay respuesta y cuánto tarda."
+    },
+    {
+      "id": "n1-006",
+      "pregunta": "¿Qué comando de Windows muestra la IP de la PC?",
+      "opciones": ["ipconfig", "chkdsk", "tasklist", "cls"],
+      "correcta": 0,
+      "explicacion": "ipconfig (o ipconfig /all para más detalle)."
+    },
+    {
+      "id": "n1-007",
+      "pregunta": "La PC no prende: ni luces ni ventiladores. ¿Qué es lo más probable?",
+      "opciones": ["Virus", "Falta de memoria RAM", "Problema de energía: cable, zapatilla o fuente", "Windows desactualizado"],
+      "correcta": 2,
+      "explicacion": "Sin ninguna señal de vida, casi siempre es la alimentación."
+    },
+    {
+      "id": "n1-008",
+      "pregunta": "¿Para qué sirve la memoria RAM?",
+      "opciones": ["Guardar archivos para siempre", "Guardar datos temporales de lo que se está usando", "Conectar a internet", "Enfriar el procesador"],
+      "correcta": 1,
+      "explicacion": "La RAM es memoria de trabajo: se borra al apagar."
+    },
+    {
+      "id": "n1-009",
+      "pregunta": "Un usuario recibe un mail del 'banco' pidiendo su contraseña. ¿Qué es?",
+      "opciones": ["Spam inofensivo", "Phishing", "Una actualización", "Un backup"],
+      "correcta": 1,
+      "explicacion": "Phishing: engañan para robar credenciales. Nunca se manda la contraseña."
+    },
+    {
+      "id": "n1-010",
+      "pregunta": "El monitor muestra 'sin señal'. ¿Qué probás primero?",
+      "opciones": ["Cambiar el teclado", "Revisar el cable de video y la entrada elegida", "Formatear la PC", "Desinstalar el antivirus"],
+      "correcta": 1,
+      "explicacion": "Cable flojo o entrada equivocada (HDMI/DP) es lo más común."
+    },
+    {
+      "id": "n1-011",
+      "pregunta": "¿Qué es lo primero que se recomienda ante casi cualquier problema raro?",
+      "opciones": ["Llamar al proveedor", "Reiniciar el equipo", "Cambiar el mouse", "Abrir el gabinete"],
+      "correcta": 1,
+      "explicacion": "El clásico '¿probaste apagar y prender?' arregla más de lo que parece."
+    },
+    {
+      "id": "n1-012",
+      "pregunta": "¿Qué conector se usa normalmente para el cable de red?",
+      "opciones": ["RJ45", "VGA", "USB-C", "Jack 3.5 mm"],
+      "correcta": 0,
+      "explicacion": "El cable UTP de red usa conector RJ45."
+    }
+  ]
+}

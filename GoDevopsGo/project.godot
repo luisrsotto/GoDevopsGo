@@ -1,0 +1,29 @@
+; Archivo de configuración del proyecto Godot.
+; Lo podés editar desde Godot en Proyecto > Configuración del Proyecto.
+
+config_version=5
+
+[application]
+
+config/name="Go devops go"
+config/description="Sos un devops que intenta irse de la oficina. Los usuarios no te dejan."
+run/main_scene="res://scenes/nivel_1.tscn"
+config/features=PackedStringArray("4.7")
+config/icon="res://icon.svg"
+
+[autoload]
+
+Juego="*res://scripts/juego.gd"
+
+[display]
+
+window/size/viewport_width=640
+window/size/viewport_height=360
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+
+[rendering]
+
+textures/canvas_textures/default_texture_filter=0

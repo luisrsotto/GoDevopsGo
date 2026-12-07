@@ -1,0 +1,5 @@
+# Normalizar fin de línea en texto
+* text=auto eol=lf
+*.png binary
+*.jpeg binary
+*.jpg binary

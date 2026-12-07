@@ -1,0 +1,39 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/usuario.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/gonzalo.png" id="2_tex"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_cuerpo"]
+size = Vector2(20, 10)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_zona"]
+size = Vector2(56, 40)
+
+[node name="Usuario" type="StaticBody2D"]
+script = ExtResource("1_script")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+modulate = Color(0.55, 0.85, 1, 1)
+texture = ExtResource("2_tex")
+offset = Vector2(0, -33)
+hframes = 8
+vframes = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_cuerpo")
+
+[node name="ZonaCharla" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ZonaCharla"]
+position = Vector2(0, -8)
+shape = SubResource("RectangleShape2D_zona")
+
+[node name="Globo" type="Label" parent="."]
+offset_left = -40.0
+offset_top = -78.0
+offset_right = 40.0
+offset_bottom = -62.0
+theme_override_font_sizes/font_size = 12
+text = "?"
+horizontal_alignment = 1
