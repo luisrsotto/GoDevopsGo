@@ -1,8 +1,14 @@
 extends Node2D
 ## Arma un nivel a partir de un mapa de texto (data/mapas/nivel_N.txt).
 ## Cada letra del mapa es un cuadradito de 32x32 píxeles:
-##   #  pared         E  escritorio      .  piso
-##   P  jugador       U  usuario         S  salida
+##   .  alfombra      ,  baldosa (cocina)     #  pared
+##   P  jugador       U  usuario              S  salida
+##   E  escritorio (ocupa 2: se escribe EE)   e  escritorio con silla (ee)
+##   *  planta        D  dispenser            A  archivero
+##   H  heladera      C  cafetera             t  tacho
+##   ~  papeles tirados (no molestan, se pisan)
+##   -  panel de cubículo de frente (--)      |  panel de costado
+## Debajo de un mueble va el mismo piso que tiene a su izquierda.
 ## Para cambiar la oficina no hace falta tocar código: editás el .txt.
 
 const TAM := 32  ## Tamaño de cada casillero en píxeles.
@@ -11,13 +17,30 @@ const ESCENA_JUGADOR := preload("res://scenes/jugador.tscn")
 const ESCENA_USUARIO := preload("res://scenes/usuario.tscn")
 const ESCENA_SALIDA := preload("res://scenes/salida.tscn")
 
-const COLOR_PISO_A := Color("6b6656")
-const COLOR_PISO_B := Color("666151")
 const COLOR_PARED := Color("d8cfb4")
 const COLOR_PARED_BORDE := Color("8c7b5a")
-const COLOR_ESCRITORIO := Color("8a5a35")
-const COLOR_MONITOR := Color("cfcab8")
-const COLOR_PANTALLA := Color("1f2a2a")
+
+const CARPETA_OFICINA := "res://assets/oficina/"
+const PISO_ALFOMBRA := preload("res://assets/oficina/piso_alfombra.png")   # 32x32
+const PISO_BALDOSA := preload("res://assets/oficina/piso_baldosa.png")     # 128x128 = 4x4 casilleros
+const PAPELES := ["papel_1", "papel_2", "papel_3", "papel_4"]
+
+## Los muebles: qué imagen usa cada letra, cuántos casilleros de ancho ocupa
+## y el tamaño de su "huella" (la parte de abajo, con la que chocás).
+## Los dibujos son más altos que un casillero: eso está bien, en vista 3/4 los
+## muebles "suben" sobre el casillero de arriba.
+const MUEBLES := {
+	"E": {"imagen": "escritorio", "casilleros": 2, "huella": Vector2(60, 22)},
+	"e": {"imagen": "escritorio_con_silla", "casilleros": 2, "huella": Vector2(60, 30)},
+	"*": {"imagen": "planta", "casilleros": 1, "huella": Vector2(20, 10)},
+	"D": {"imagen": "dispenser", "casilleros": 1, "huella": Vector2(20, 12)},
+	"A": {"imagen": "archivero", "casilleros": 1, "huella": Vector2(26, 14)},
+	"H": {"imagen": "heladera", "casilleros": 1, "huella": Vector2(32, 18)},
+	"C": {"imagen": "cafetera", "casilleros": 1, "huella": Vector2(26, 14)},
+	"t": {"imagen": "tacho_chico", "casilleros": 1, "huella": Vector2(14, 8)},
+	"-": {"imagen": "panel_frente", "casilleros": 2, "huella": Vector2(64, 12)},
+	"|": {"imagen": "panel_costado", "casilleros": 1, "huella": Vector2(14, 32)},
+}
 
 const NOMBRES_USUARIOS := ["Marta de Contaduría", "Ruben de Compras", "La pasante", "El gerente"]
 
@@ -48,27 +71,52 @@ func _ready() -> void:
 	queue_redraw()
 
 
-## _draw dibuja el piso (una alfombra a cuadritos).
+## _draw dibuja el piso, casillero por casillero, con la textura que toca.
 func _draw() -> void:
 	for y in _mapa.size():
 		for x in _mapa[y].strip_edges().length():
-			var color := COLOR_PISO_A if (x + y) % 2 == 0 else COLOR_PISO_B
-			draw_rect(Rect2(x * TAM, y * TAM, TAM, TAM), color)
+			var destino := Rect2(x * TAM, y * TAM, TAM, TAM)
+			if _piso_de(x, y) == ",":
+				# La baldosa es una imagen de 4x4 casilleros: usamos el pedazo que
+				# corresponde a este casillero, así las juntas quedan alineadas.
+				var pedazo := Rect2((x % 4) * TAM, (y % 4) * TAM, TAM, TAM)
+				draw_texture_rect_region(PISO_BALDOSA, destino, pedazo)
+			else:
+				draw_texture_rect(PISO_ALFOMBRA, destino, false)
+
+
+## Qué piso va en un casillero: "." alfombra o "," baldosa. Si ahí hay otra
+## cosa (un mueble, el jugador...), copiamos el piso más cercano a la izquierda.
+func _piso_de(x: int, y: int) -> String:
+	var fila := _mapa[y].strip_edges()
+	for i in range(x, -1, -1):
+		if fila[i] == "." or fila[i] == ",":
+			return fila[i]
+	return "."
 
 
 func _construir_mapa() -> void:
 	for y in _mapa.size():
 		var fila := _mapa[y].strip_edges()
-		for x in fila.length():
+		var x := 0
+		while x < fila.length():
+			var letra := fila[x]
 			# Usamos el borde de ABAJO de cada casillero como "pies" de las cosas:
 			# así el Y Sort dibuja delante lo que está más abajo en la pantalla.
 			var abajo_izq := Vector2(x * TAM, (y + 1) * TAM)
 			var pies := Vector2(x * TAM + TAM / 2.0, (y + 1) * TAM - 4)
-			match fila[x]:
+			if MUEBLES.has(letra):
+				var datos: Dictionary = MUEBLES[letra]
+				_crear_mueble(datos, abajo_izq)
+				# Un mueble de 2 casilleros se escribe con la letra repetida (EE):
+				# salteamos la segunda para no poner dos escritorios encimados.
+				x += datos["casilleros"]
+				continue
+			match letra:
 				"#":
 					_crear_pared(abajo_izq)
-				"E":
-					_crear_escritorio(abajo_izq)
+				"~":
+					_crear_papeles(x, y, abajo_izq)
 				"P":
 					jugador = ESCENA_JUGADOR.instantiate()
 					jugador.position = pies
@@ -85,6 +133,7 @@ func _construir_mapa() -> void:
 					salida.position = abajo_izq
 					salida.jugador_llego.connect(_al_llegar_a_la_salida)
 					objetos.add_child(salida)
+			x += 1
 
 
 ## Un "bloque" es algo sólido: un StaticBody2D con forma de choque + un dibujo.
@@ -107,11 +156,41 @@ func _crear_pared(abajo_izq: Vector2) -> void:
 	_rectangulo(cuerpo, Rect2(1, -TAM + 1, TAM - 2, TAM - 6), COLOR_PARED)
 
 
-func _crear_escritorio(abajo_izq: Vector2) -> void:
-	var cuerpo := _crear_bloque(abajo_izq)
-	_rectangulo(cuerpo, Rect2(0, -22, TAM, 20), COLOR_ESCRITORIO)       # mesa
-	_rectangulo(cuerpo, Rect2(8, -34, 16, 14), COLOR_MONITOR)           # monitor
-	_rectangulo(cuerpo, Rect2(10, -32, 12, 9), COLOR_PANTALLA)          # pantalla
+## Un mueble = un StaticBody2D (algo sólido) parado en el medio de sus
+## casilleros, con su dibujo y una forma de choque del tamaño de su huella.
+func _crear_mueble(datos: Dictionary, abajo_izq: Vector2) -> void:
+	var ancho: float = datos["casilleros"] * TAM
+	var cuerpo := StaticBody2D.new()
+	cuerpo.position = abajo_izq + Vector2(ancho / 2.0, 0)  # centro de abajo = "pies"
+
+	var dibujo := Sprite2D.new()
+	dibujo.texture = load(CARPETA_OFICINA + datos["imagen"] + ".png")
+	dibujo.centered = false
+	# Corremos el dibujo para que su borde de abajo quede en los "pies".
+	dibujo.offset = Vector2(-dibujo.texture.get_width() / 2.0, -dibujo.texture.get_height())
+	cuerpo.add_child(dibujo)
+
+	var huella: Vector2 = datos["huella"]
+	var forma := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = huella
+	forma.shape = rect
+	forma.position = Vector2(0, -huella.y / 2.0)
+	cuerpo.add_child(forma)
+	objetos.add_child(cuerpo)
+
+
+## Papeles tirados: solo decoración. Van en el piso (no en "Objetos"), así
+## siempre quedan debajo de los personajes y no chocan con nada.
+func _crear_papeles(x: int, y: int, abajo_izq: Vector2) -> void:
+	var papel := Sprite2D.new()
+	# Elegimos cuál de los 4 papeles según la posición: siempre sale el mismo
+	# en el mismo lugar, pero no todos iguales.
+	var cual: String = PAPELES[(x * 7 + y * 3) % PAPELES.size()]
+	papel.texture = load(CARPETA_OFICINA + cual + ".png")
+	papel.position = abajo_izq + Vector2(TAM / 2.0, -TAM / 2.0)
+	add_child(papel)
+	move_child(papel, 0)  # primero en la lista = se dibuja abajo de todo
 
 
 func _rectangulo(padre: Node, zona: Rect2, color: Color) -> void:
