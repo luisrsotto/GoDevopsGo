@@ -15,13 +15,15 @@ Sos un devops (Gonzalo, que es más rápido, o Susana, que tiene más tiempo par
 | 1-4 o mouse | Responder |
 | Enter / Espacio | Seguir |
 | R | Reiniciar el nivel |
-| Esc | Volver al menú de personajes |
+| Esc | Volver (nivel → selección de personaje → pantalla de inicio) |
 
 ## Cómo está armado
 
 ```
 project.godot        Configuración (resolución 640x360, pixel art sin suavizado, escena inicial)
 scenes/              Escenas = "piezas" armadas con nodos de Godot
+  pantalla_inicio.tscn La portada con el menú (escena inicial)
+  menu_personaje.tscn  Selección de Gonzalo / Susana
   nivel_1.tscn         El nivel: arma la oficina leyendo el mapa de texto
   jugador.tscn         Tu personaje
   usuario.tscn         El usuario que te frena

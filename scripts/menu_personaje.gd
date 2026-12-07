@@ -1,14 +1,15 @@
 extends Control
-## Pantalla de selección de personaje. Es lo primero que se ve al abrir el juego.
+## Pantalla de selección de personaje. Se llega desde la pantalla de inicio.
 ## El diseño sigue el mock arte_fuente/referencias/mock-seleccion-personaje.png.
 ##
 ## Las tarjetas se arman por código a partir de Juego.PERSONAJES: si mañana
 ## agregás un personaje nuevo allá, aparece acá solo, sin tocar este archivo.
 ##
-## Controles: ←/→ (o A/D) para elegir, Enter/Espacio para jugar.
+## Controles: ←/→ (o A/D) para elegir, Enter/Espacio para jugar, Esc para volver.
 ## También se puede hacer clic en un retrato.
 
 const ESCENA_NIVEL := "res://scenes/nivel_1.tscn"
+const ESCENA_INICIO := "res://scenes/pantalla_inicio.tscn"
 ## Si existe esta imagen se usa de fondo; si no, dibujamos una alfombra.
 const FONDO_OFICINA := "res://assets/fondos/oficina.png"
 
@@ -70,6 +71,8 @@ func _unhandled_input(evento: InputEvent) -> void:
 		_mover_seleccion(1)
 	elif evento.is_action_pressed("continuar"):
 		_empezar()
+	elif evento.is_action_pressed("volver_menu"):
+		get_tree().change_scene_to_file(ESCENA_INICIO)
 
 
 func _mover_seleccion(paso: int) -> void:
@@ -117,7 +120,8 @@ func _armar_pantalla() -> void:
 	_rect(Rect2(0, abajo, pantalla.x, 20), Color(Paleta.BARRA, 0.85))
 	var ayuda_izq := _texto("[ENTER] ACEPTAR", 8, Paleta.BLANCO, Vector2(12, abajo + 6), 200)
 	ayuda_izq.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	var ayuda_der := _texto("ELEGIR [←/→]", 8, Paleta.BLANCO, Vector2(pantalla.x - 212, abajo + 6), 200)
+	_texto("[←/→] ELEGIR", 8, Paleta.BLANCO, Vector2(0, abajo + 6), pantalla.x)
+	var ayuda_der := _texto("VOLVER [ESC]", 8, Paleta.BLANCO, Vector2(pantalla.x - 212, abajo + 6), 200)
 	ayuda_der.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
 
@@ -125,8 +129,8 @@ func _armar_fondo(pantalla: Vector2) -> void:
 	if ResourceLoader.exists(FONDO_OFICINA):
 		var foto := TextureRect.new()
 		foto.texture = load(FONDO_OFICINA)
+		foto.expand_mode = TextureRect.EXPAND_IGNORE_SIZE  # antes que size, si no queda gigante
 		foto.size = pantalla
-		foto.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		foto.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		add_child(foto)
 		_rect(Rect2(Vector2.ZERO, pantalla), Color(0, 0, 0, 0.45))  # oscurecemos para leer
