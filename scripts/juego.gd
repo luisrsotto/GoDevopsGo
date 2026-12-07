@@ -9,6 +9,10 @@ extends Node
 const PERSONAJES := {
 	"gonzalo": {
 		"nombre": "Gonzalo",
+		"apodo": "El resolvedor de cables",
+		"descripcion": "Fuerza y rapidez con servidores",
+		"color_retrato": Color("3f547f"),  # fondo azul del retrato en el menú
+		"color_marco": Color("8fc8e8"),
 		"velocidad": 150.0,               # píxeles por segundo (es el rápido)
 		"segundos_para_responder": 10.0,
 		"sprite": "res://assets/sprites/gonzalo.png",
@@ -16,15 +20,18 @@ const PERSONAJES := {
 	},
 	"susana": {
 		"nombre": "Susana",
+		"apodo": "La depuradora",
+		"descripcion": "Precisión con el código",
+		"color_retrato": Color("6c4770"),  # fondo violeta
+		"color_marco": Color("d8d0c8"),
 		"velocidad": 115.0,
 		"segundos_para_responder": 16.0,  # piensa con más calma
-		# TODO: todavía no tiene sprite propio; usamos el de Gonzalo teñido.
-		"sprite": "res://assets/sprites/gonzalo.png",
-		"tinte": Color(1.0, 0.75, 0.9),
+		"sprite": "res://assets/sprites/susana.png",
+		"tinte": Color.WHITE,
 	},
 }
 
-var personaje_elegido := "gonzalo"
+var personaje_elegido := "gonzalo"  ## Lo cambia el menú de selección.
 var intentos := 1  ## Cuántas veces arrancaste el nivel actual.
 
 
@@ -34,12 +41,6 @@ func _ready() -> void:
 
 func datos_personaje() -> Dictionary:
 	return PERSONAJES[personaje_elegido]
-
-
-func cambiar_personaje() -> void:
-	var nombres := PERSONAJES.keys()
-	var i := nombres.find(personaje_elegido)
-	personaje_elegido = nombres[(i + 1) % nombres.size()]
 
 
 ## Lee el JSON de preguntas de un nivel y devuelve la lista de preguntas.
@@ -71,7 +72,7 @@ func _configurar_teclas() -> void:
 	_agregar_accion("responder_4", [KEY_4, KEY_KP_4])
 	_agregar_accion("continuar", [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE])
 	_agregar_accion("reiniciar", [KEY_R])
-	_agregar_accion("cambiar_personaje", [KEY_TAB])
+	_agregar_accion("volver_menu", [KEY_ESCAPE])
 
 
 func _agregar_accion(nombre: String, teclas: Array) -> void:

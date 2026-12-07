@@ -15,7 +15,7 @@ Sos un devops (Gonzalo, que es más rápido, o Susana, que tiene más tiempo par
 | 1-4 o mouse | Responder |
 | Enter / Espacio | Seguir |
 | R | Reiniciar el nivel |
-| Tab | Cambiar de personaje (Gonzalo / Susana) |
+| Esc | Volver al menú de personajes |
 
 ## Cómo está armado
 
@@ -53,9 +53,24 @@ python3 -m venv .venv && .venv/bin/pip install pillow
 .venv/bin/python tools/limpiar_sprites.py arte_fuente/gonzalo-sheet-v1.jpeg assets/sprites/gonzalo.png --cols 8 --filas 4 --escala 0.5
 ```
 
+Si la hoja viene desordenada (varios personajes, sin grilla pareja), se usa `tools/separar_sprites.py` en dos pasos:
+
+```bash
+.venv/bin/pip install numpy scipy
+# 1) vista con cada figura numerada
+.venv/bin/python tools/separar_sprites.py contacto arte_fuente/personajes-sheet-v1.jpeg vista.png
+# 2) armar la hoja 8x4 de un personaje eligiendo los números por dirección
+.venv/bin/python tools/separar_sprites.py armar arte_fuente/personajes-sheet-v1.jpeg assets/sprites/susana.png \
+    --abajo 33,34,35,36,37,38,39,40 --costado 15,16,17,18 --arriba 27,28,30,32
+.venv/bin/python tools/separar_sprites.py armar arte_fuente/personajes-sheet-v1.jpeg assets/sprites/cesar.png \
+    --abajo 44,45,46,47,48,49,50,52 --costado 19,20,21,8,9,10 --arriba 57,58,59,60
+```
+
 ## Pendiente (próximos pasos)
-- Sprite propio de Susana y de los usuarios (hoy son Gonzalo teñido).
-- Menú de selección de personaje.
-- César el Polaco como jefe al final del nivel.
+- Sprites propios de los usuarios (hoy son Gonzalo teñido).
+- César el Polaco como jefe al final del nivel (el sprite ya está en assets/sprites/cesar.png).
 - Arte de oficina real (tiles) en vez de rectángulos.
 - Al exportar: incluir `data/*` en el filtro de archivos del preset de exportación.
+
+## Créditos
+- Fuente pixelada: [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P), de CodeMan38, licencia SIL OFL 1.1 (ver `assets/fuentes/OFL.txt`).
