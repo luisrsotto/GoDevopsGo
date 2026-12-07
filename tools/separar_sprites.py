@@ -32,6 +32,8 @@ Cómo funciona (simple):
     que otro) y se ponen centrados con los pies a la misma altura.
 """
 import argparse
+import json
+from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw
@@ -44,16 +46,37 @@ AREA_MINIMA = 3000        # manchas más chicas se ignoran (restos del fondo)
 ALTO_RENGLON = 150        # para agrupar figuras del mismo renglón al numerarlas
 
 
-def encontrar_figuras(img, luz=125, sat=22):
+def fondo_gris(px, luz=125, sat=22):
+    """Método "gris": es fondo todo lo gris claro. Anda bien con personajes y
+    objetos grises (tachos, archiveros), pero se come lo blanco (papeles,
+    heladera) y deja las sombras."""
+    minimo, maximo = px.min(2), px.max(2)
+    return (minimo >= luz) & ((maximo - minimo) <= sat)
+
+
+def fondo_bandas(px, sat=22):
+    """Método "bandas": es fondo solo lo que tiene los dos grises exactos del
+    cuadriculado (≈140 y ≈215 de brillo) o su versión oscurecida por una sombra
+    (≈100). Lo blanco (≈240) y el gris de la heladera (≈190) quedan como figura."""
+    brillo = px.mean(2)
+    gris = (px.max(2) - px.min(2)) <= sat
+    en_bandas = ((brillo >= 85) & (brillo <= 162)) | ((brillo >= 196) & (brillo <= 226))
+    # El JPG deja una rayita de grises intermedios entre cuadradito y cuadradito:
+    # el "cierre" (closing) la tapa para que el fondo quede todo conectado.
+    return ndimage.binary_closing(gris & en_bandas, iterations=1)
+
+
+def encontrar_figuras(img, metodo="gris"):
     """Devuelve (mascara_figura, lista de cajas (y0, x0, y1, x1)) ordenadas."""
     px = np.asarray(img.convert("RGB")).astype(int)
-    minimo, maximo = px.min(2), px.max(2)
-    gris_claro = (minimo >= luz) & ((maximo - minimo) <= sat)
+    candidato = fondo_bandas(px) if metodo == "bandas" else fondo_gris(px)
 
-    # Solo es fondo lo gris claro que toca el borde (los lentes, por ejemplo,
-    # también son gris claro pero están adentro del contorno negro).
-    grupos, _ = ndimage.label(gris_claro)
-    del_borde = np.unique(np.concatenate([grupos[0], grupos[-1], grupos[:, 0], grupos[:, -1]]))
+    # Solo es fondo lo que toca el borde (los lentes, por ejemplo, también son
+    # gris claro pero están adentro del contorno negro). Miramos unos píxeles
+    # adentro porque el "cierre" deja el borde mismo de la imagen vacío.
+    grupos, _ = ndimage.label(candidato)
+    m = 3
+    del_borde = np.unique(np.concatenate([grupos[m], grupos[-1 - m], grupos[:, m], grupos[:, -1 - m]]))
     fondo = np.isin(grupos, del_borde[del_borde != 0])
     figura = ~fondo
 
@@ -64,16 +87,27 @@ def encontrar_figuras(img, luz=125, sat=22):
     for i, zona in enumerate(ndimage.find_objects(manchas)):
         if zona is None or (manchas[zona] == i + 1).sum() < AREA_MINIMA:
             continue
-        cajas.append((zona[0].start, zona[1].start, zona[0].stop, zona[1].stop))
+        cajas.append((zona[0].start, zona[1].start, zona[0].stop, zona[1].stop, i + 1))
     cajas.sort(key=lambda c: (c[0] // ALTO_RENGLON, c[1]))
-    return figura, cajas
+    return figura, manchas, cajas
 
 
-def recortar(img, figura, caja):
-    """Recorta una figura con su transparencia."""
-    y0, x0, y1, x1 = caja
+def recortar(img, figura, manchas, caja):
+    """Recorta una figura con su transparencia. Se queda solo con SU mancha
+    (agrandada un poquito para recuperar el borde fino que borró la apertura),
+    así no se cuelan restos de fondo o de figuras vecinas que caen en la caja."""
+    y0, x0, y1, x1, numero = caja
     rgba = img.convert("RGBA").crop((x0, y0, x1, y1))
-    alfa = Image.fromarray((figura[y0:y1, x0:x1] * 255).astype("uint8"))
+    propia = ndimage.binary_dilation(manchas[y0:y1, x0:x1] == numero, iterations=3)
+    mascara = figura[y0:y1, x0:x1] & propia
+    # Si quedaron pedacitos sueltos (cuadraditos de fondo), nos quedamos solo
+    # con los trozos que miden al menos un 5% del trozo más grande.
+    trozos, cuantos = ndimage.label(mascara)
+    if cuantos > 1:
+        tamanos = ndimage.sum(mascara, trozos, range(1, cuantos + 1))
+        grandes = [i + 1 for i, t in enumerate(tamanos) if t >= 0.05 * tamanos.max()]
+        mascara = np.isin(trozos, grandes)
+    alfa = Image.fromarray((mascara * 255).astype("uint8"))
     rgba.putalpha(alfa)
     return rgba.crop(rgba.getbbox())
 
@@ -101,14 +135,14 @@ def lista(texto):
 
 def cmd_contacto(a):
     img = Image.open(a.entrada)
-    figura, cajas = encontrar_figuras(img)
+    figura, manchas, cajas = encontrar_figuras(img, a.fondo)
     columnas, cw, ch = 11, 150, 280
     filas = (len(cajas) + columnas - 1) // columnas
     hoja = Image.new("RGB", (columnas * cw, filas * ch), (40, 40, 50))
     lapiz = ImageDraw.Draw(hoja)
     for n, caja in enumerate(cajas):
         x, y = (n % columnas) * cw, (n // columnas) * ch
-        sprite = recortar(img, figura, caja)
+        sprite = recortar(img, figura, manchas, caja)
         sprite.thumbnail((cw - 10, ch - 30))
         hoja.paste(sprite, (x + 5, y + 25), sprite)
         lapiz.text((x + 5, y + 5), str(n), fill=(255, 255, 0))
@@ -118,8 +152,8 @@ def cmd_contacto(a):
 
 def cmd_armar(a):
     img = Image.open(a.entrada)
-    figura, cajas = encontrar_figuras(img)
-    sprites = [recortar(img, figura, c) for c in cajas]
+    figura, manchas, cajas = encontrar_figuras(img, a.fondo)
+    sprites = [recortar(img, figura, manchas, c) for c in cajas]
 
     # La escala sale de una figura de referencia: "esta figura tiene que medir
     # tantos píxeles de alto". Así todos los personajes quedan proporcionados.
@@ -140,6 +174,53 @@ def cmd_armar(a):
     print(f"Listo: {a.salida}")
 
 
+def cmd_receta(a):
+    """Saca muchos objetos sueltos de una hoja según una receta JSON.
+    Cada entrada de "objetos" dice: número (de la vista de contacto con ese
+    método de fondo), nombre del PNG, y el tamaño final en el juego (alto o ancho).
+    Las entradas de "pisos" se recortan como cuadrado lleno (sin transparencia)."""
+    receta = json.loads(Path(a.receta).read_text(encoding="utf-8"))
+    img = Image.open(receta["entrada"])
+    carpeta = Path(receta["carpeta"])
+    carpeta.mkdir(parents=True, exist_ok=True)
+    figuras = {}  # cacheamos el resultado de cada método de fondo
+
+    for obj in receta.get("objetos", []):
+        metodo = obj.get("fondo", "gris")
+        if metodo not in figuras:
+            figuras[metodo] = encontrar_figuras(img, metodo)
+        figura, manchas, cajas = figuras[metodo]
+        sprite = recortar(img, figura, manchas, cajas[obj["numero"]])
+        if "alto" in obj:
+            escala = obj["alto"] / sprite.height
+        else:
+            escala = obj["ancho"] / sprite.width
+        w, h = max(1, round(sprite.width * escala)), max(1, round(sprite.height * escala))
+        sprite = sprite.resize((w, h), Image.NEAREST)
+        # "borrar" (opcional): rectángulos [x0, y0, x1, y1] en píxeles del
+        # resultado que se vuelven transparentes, para limpiar algún resto a mano.
+        for zona in obj.get("borrar", []):
+            sprite.paste((0, 0, 0, 0), tuple(zona))
+        sprite.save(carpeta / f"{obj['nombre']}.png")
+        print(f"  {obj['nombre']}.png  {w}x{h}")
+
+    for piso in receta.get("pisos", []):
+        _, _, cajas = figuras.setdefault("bandas", encontrar_figuras(img, "bandas"))
+        y0, x0, y1, x1, _ = cajas[piso["numero"]]
+        m = piso.get("recorte", 12)  # comemos un poco del borde, que viene sucio
+        x0, y0, x1, y1 = x0 + m, y0 + m, x1 - m, y1 - m
+        # "parte" (opcional) = qué pedazo usar, en fracciones: [izq, arriba, der, abajo].
+        # Sirve para esquivar una mancha que, repetida, se notaría como patrón.
+        fx0, fy0, fx1, fy1 = piso.get("parte", [0, 0, 1, 1])
+        ancho, alto = x1 - x0, y1 - y0
+        caja = (x0 + fx0 * ancho, y0 + fy0 * alto, x0 + fx1 * ancho, y0 + fy1 * alto)
+        cuadro = img.convert("RGB").crop(tuple(round(v) for v in caja))
+        # BOX promedia los píxeles: para una textura de piso queda mejor que NEAREST.
+        cuadro.resize((piso["tam"], piso["tam"]), Image.BOX).save(carpeta / f"{piso['nombre']}.png")
+        print(f"  {piso['nombre']}.png  {piso['tam']}x{piso['tam']}")
+    print(f"Listo: {carpeta}")
+
+
 def main():
     p = argparse.ArgumentParser()
     sub = p.add_subparsers(dest="modo", required=True)
@@ -147,6 +228,7 @@ def main():
     c = sub.add_parser("contacto", help="genera una vista con las figuras numeradas")
     c.add_argument("entrada")
     c.add_argument("salida")
+    c.add_argument("--fondo", choices=["gris", "bandas"], default="gris")
     c.set_defaults(func=cmd_contacto)
 
     r = sub.add_parser("armar", help="arma la hoja 8x4 de un personaje")
@@ -158,7 +240,12 @@ def main():
     r.add_argument("--espejar-costado", action="store_true")
     r.add_argument("--ref", type=int, default=0, help="número de la figura de referencia para la escala")
     r.add_argument("--alto-ref", type=int, default=54, help="cuántos píxeles debe medir la de referencia")
+    r.add_argument("--fondo", choices=["gris", "bandas"], default="gris")
     r.set_defaults(func=cmd_armar)
+
+    o = sub.add_parser("receta", help="saca objetos sueltos y pisos según un JSON")
+    o.add_argument("receta")
+    o.set_defaults(func=cmd_receta)
 
     a = p.parse_args()
     a.func(a)

@@ -1,0 +1,31 @@
+{
+  "entrada": "arte_fuente/oficina-objetos-v1.jpeg",
+  "carpeta": "assets/oficina",
+  "_ayuda": "numero = el de la vista de contacto con ese 'fondo'. alto/ancho = tamaño final en píxeles del juego (Gonzalo mide 54 de alto, un casillero 32).",
+  "objetos": [
+    {"numero": 2,  "fondo": "bandas", "nombre": "escritorio",             "ancho": 64},
+    {"numero": 3,  "fondo": "bandas", "nombre": "escritorio_espaldas",    "ancho": 64},
+    {"numero": 8,  "fondo": "bandas", "nombre": "escritorio_con_silla",   "ancho": 64},
+    {"numero": 4,  "fondo": "bandas", "nombre": "planta",                 "alto": 40},
+    {"numero": 5,  "fondo": "bandas", "nombre": "dispenser",              "alto": 50},
+    {"numero": 6,  "fondo": "bandas", "nombre": "dispenser_vasos",        "alto": 50},
+    {"numero": 9,  "fondo": "bandas", "nombre": "panel_frente",           "ancho": 64},
+    {"numero": 10, "fondo": "bandas", "nombre": "panel_esquina",          "alto": 56},
+    {"numero": 11, "fondo": "bandas", "nombre": "panel_costado",          "alto": 56},
+    {"numero": 12, "fondo": "bandas", "nombre": "silla",                  "alto": 32},
+    {"numero": 13, "fondo": "bandas", "nombre": "heladera",               "alto": 62, "borrar": [[0, 54, 5, 62]]},
+    {"numero": 14, "fondo": "bandas", "nombre": "cafetera",               "alto": 42},
+    {"numero": 16, "fondo": "bandas", "nombre": "papel_1",                "ancho": 22},
+    {"numero": 17, "fondo": "bandas", "nombre": "papel_2",                "ancho": 18},
+    {"numero": 19, "fondo": "bandas", "nombre": "papel_3",                "ancho": 16},
+    {"numero": 20, "fondo": "bandas", "nombre": "papel_4",                "ancho": 16},
+    {"numero": 13, "fondo": "gris",   "nombre": "tacho_chico",            "alto": 20},
+    {"numero": 14, "fondo": "gris",   "nombre": "tacho_grande",           "alto": 24},
+    {"numero": 17, "fondo": "gris",   "nombre": "archivero",              "alto": 52}
+  ],
+  "pisos": [
+    {"numero": 0, "nombre": "piso_alfombra", "tam": 32, "parte": [0.45, 0.45, 1, 1]},
+    {"numero": 1, "nombre": "piso_baldosa",  "tam": 128},
+    {"numero": 7, "nombre": "piso_baldosa_grande", "tam": 96}
+  ]
+}

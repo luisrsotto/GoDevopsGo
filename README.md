@@ -39,7 +39,20 @@ tools/               Herramientas, ej: limpiar_sprites.py
 
 ### El mapa
 `data/mapas/nivel_1.txt` es la oficina. Cada letra es un casillero de 32x32 píxeles:
-`#` pared · `E` escritorio · `.` piso · `P` jugador · `U` usuario · `S` salida.
+
+
+| Letra | Qué es | Letra | Qué es |
+|---|---|---|---|
+| `.` | alfombra | `,` | baldosa (cocina) |
+| `#` | pared | `P` | jugador |
+| `U` | usuario | `S` | salida |
+| `EE` | escritorio (2 casilleros) | `ee` | escritorio con silla |
+| `*` | planta | `D` | dispenser |
+| `A` | archivero | `H` | heladera |
+| `C` | cafetera | `t` | tacho |
+| `~` | papeles en el piso | `--` / `\|` | panel de cubículo (frente / costado) |
+
+Debajo de un mueble va el piso que tenga a su izquierda. Las imágenes salen de `assets/oficina/` y el tamaño con el que chocás está en la tabla `MUEBLES` de `scripts/nivel.gd`.
 Para cambiar la oficina, editás el texto y volvés a correr el juego.
 
 ### Las preguntas
@@ -66,10 +79,18 @@ Si la hoja viene desordenada (varios personajes, sin grilla pareja), se usa `too
     --abajo 44,45,46,47,48,49,50,52 --costado 19,20,21,8,9,10 --arriba 57,58,59,60
 ```
 
+Para objetos sueltos (muebles, pisos) se usa una **receta**: un JSON con el número de cada objeto, su nombre y su tamaño en el juego. Ejemplo: `tools/recetas/oficina-objetos-v1.json`.
+
+```bash
+.venv/bin/python tools/separar_sprites.py contacto arte_fuente/oficina-objetos-v1.jpeg vista.png --fondo bandas
+.venv/bin/python tools/separar_sprites.py receta tools/recetas/oficina-objetos-v1.json
+```
+
+`--fondo gris` (el de siempre) anda bien con personajes y objetos grises; `--fondo bandas` respeta lo blanco (papeles, heladera) y saca las sombras. La numeración cambia según el método, así que en la receta cada objeto dice con cuál se numeró.
+
 ## Pendiente (próximos pasos)
 - Sprites propios de los usuarios (hoy son Gonzalo teñido).
 - César el Polaco como jefe al final del nivel (el sprite ya está en assets/sprites/cesar.png).
-- Arte de oficina real (tiles) en vez de rectángulos.
 - Al exportar: incluir `data/*` en el filtro de archivos del preset de exportación.
 
 ## Créditos
