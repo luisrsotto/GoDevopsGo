@@ -6,6 +6,9 @@ extends StaticBody2D
 signal me_frenaron(usuario)
 
 @export var nombre := "Usuario"
+## La hoja de sprites del usuario (8x4 cuadros de 64x72, como la de Gonzalo).
+## Por ahora están quietos: se usa el primer cuadro (mirando a la cámara).
+@export var sprite: Texture2D
 var atendido := false
 
 @onready var zona: Area2D = $ZonaCharla
@@ -13,6 +16,8 @@ var atendido := false
 
 
 func _ready() -> void:
+	if sprite:
+		$Sprite2D.texture = sprite
 	# "Conectar una señal" = decir qué función se llama cuando pasa algo.
 	zona.body_entered.connect(_al_entrar_alguien)
 

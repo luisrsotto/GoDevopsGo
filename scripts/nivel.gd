@@ -42,7 +42,16 @@ const MUEBLES := {
 	"|": {"imagen": "panel_costado", "casilleros": 1, "huella": Vector2(14, 32)},
 }
 
-const NOMBRES_USUARIOS := ["Marta de Contaduría", "Ruben de Compras", "La pasante", "El gerente"]
+## Los usuarios de la oficina: quién es y con qué dibujo aparece.
+## Las hojas salen de arte_fuente/usuarios-sheet-v1.jpeg (ver README).
+## Se van asignando en orden a cada "U" del mapa; si hay más U que usuarios,
+## se repiten.
+const USUARIOS := [
+	{"nombre": "El gerente", "sprite": preload("res://assets/sprites/usuarios/pelado.png")},
+	{"nombre": "Marta de Contaduría", "sprite": preload("res://assets/sprites/usuarios/violeta.png")},
+	{"nombre": "Ruben de Compras", "sprite": preload("res://assets/sprites/usuarios/lentes.png")},
+	{"nombre": "El pasante", "sprite": preload("res://assets/sprites/usuarios/auriculares.png")},
+]
 
 @export var numero_nivel := 1
 
@@ -124,7 +133,9 @@ func _construir_mapa() -> void:
 				"U":
 					var usuario := ESCENA_USUARIO.instantiate()
 					usuario.position = pies
-					usuario.nombre = NOMBRES_USUARIOS[_cantidad_usuarios % NOMBRES_USUARIOS.size()]
+					var datos: Dictionary = USUARIOS[_cantidad_usuarios % USUARIOS.size()]
+					usuario.nombre = datos["nombre"]
+					usuario.sprite = datos["sprite"]
 					_cantidad_usuarios += 1
 					usuario.me_frenaron.connect(_al_frenarte)
 					objetos.add_child(usuario)
