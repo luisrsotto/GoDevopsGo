@@ -66,10 +66,24 @@ def fondo_bandas(px, sat=22):
     return ndimage.binary_closing(gris & en_bandas, iterations=1)
 
 
+def fondo_contorno(px, oscuro=80):
+    """Método "contorno": en vez de buscar el fondo, busca el CONTORNO negro de
+    cada figura y la rellena por dentro. Sirve cuando la ropa es blanca o gris
+    clara (camisas) y se confunde con el cuadriculado. Fondo = lo de afuera."""
+    borde = px.mean(2) < oscuro
+    # Cerramos huequitos del contorno que deja el JPG, así el relleno no se escapa.
+    borde = ndimage.binary_closing(borde, iterations=2)
+    relleno = ndimage.binary_fill_holes(borde)
+    return ~relleno
+
+
+METODOS = {"gris": fondo_gris, "bandas": fondo_bandas, "contorno": fondo_contorno}
+
+
 def encontrar_figuras(img, metodo="gris"):
     """Devuelve (mascara_figura, lista de cajas (y0, x0, y1, x1)) ordenadas."""
     px = np.asarray(img.convert("RGB")).astype(int)
-    candidato = fondo_bandas(px) if metodo == "bandas" else fondo_gris(px)
+    candidato = METODOS[metodo](px)
 
     # Solo es fondo lo que toca el borde (los lentes, por ejemplo, también son
     # gris claro pero están adentro del contorno negro). Miramos unos píxeles
@@ -228,7 +242,7 @@ def main():
     c = sub.add_parser("contacto", help="genera una vista con las figuras numeradas")
     c.add_argument("entrada")
     c.add_argument("salida")
-    c.add_argument("--fondo", choices=["gris", "bandas"], default="gris")
+    c.add_argument("--fondo", choices=list(METODOS), default="gris")
     c.set_defaults(func=cmd_contacto)
 
     r = sub.add_parser("armar", help="arma la hoja 8x4 de un personaje")
@@ -240,7 +254,7 @@ def main():
     r.add_argument("--espejar-costado", action="store_true")
     r.add_argument("--ref", type=int, default=0, help="número de la figura de referencia para la escala")
     r.add_argument("--alto-ref", type=int, default=54, help="cuántos píxeles debe medir la de referencia")
-    r.add_argument("--fondo", choices=["gris", "bandas"], default="gris")
+    r.add_argument("--fondo", choices=list(METODOS), default="gris")
     r.set_defaults(func=cmd_armar)
 
     o = sub.add_parser("receta", help="saca objetos sueltos y pisos según un JSON")

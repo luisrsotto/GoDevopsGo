@@ -29,7 +29,7 @@ La historia completa y los personajes están en docs/historia.md.
 - Mapa desde texto: data/mapas/nivel_1.txt (# pared, E escritorio, U usuario, S salida).
 - Preguntas: data/preguntas/nivel_1.json (12 de soporte).
 - tools/limpiar_sprites.py saca el fondo cuadriculado de sprites hechos con IA.
-- Provisorio: Susana y usuarios son Gonzalo teñido; muebles son rectángulos.
+- Usuarios con sprite propio (assets/sprites/usuarios/: pelado, violeta, lentes, auriculares).
 
 ## Próximos pasos
 Sprite de Susana, menú de selección de personaje, César el Polaco en la salida.

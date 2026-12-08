@@ -15,13 +15,15 @@ Sos un devops (Gonzalo, que es más rápido, o Susana, que tiene más tiempo par
 | 1-4 o mouse | Responder |
 | Enter / Espacio | Seguir |
 | R | Reiniciar el nivel |
-| Esc | Volver al menú de personajes |
+| Esc | Volver (nivel → selección de personaje → pantalla de inicio) |
 
 ## Cómo está armado
 
 ```
 project.godot        Configuración (resolución 640x360, pixel art sin suavizado, escena inicial)
 scenes/              Escenas = "piezas" armadas con nodos de Godot
+  pantalla_inicio.tscn La portada con el menú (escena inicial)
+  menu_personaje.tscn  Selección de Gonzalo / Susana
   nivel_1.tscn         El nivel: arma la oficina leyendo el mapa de texto
   jugador.tscn         Tu personaje
   usuario.tscn         El usuario que te frena
@@ -88,8 +90,18 @@ Para objetos sueltos (muebles, pisos) se usa una **receta**: un JSON con el núm
 
 `--fondo gris` (el de siempre) anda bien con personajes y objetos grises; `--fondo bandas` respeta lo blanco (papeles, heladera) y saca las sombras. La numeración cambia según el método, así que en la receta cada objeto dice con cuál se numeró.
 
+`--fondo contorno` busca el contorno negro de cada figura y la rellena: es el que va para personajes con ropa blanca (camisas). Así se armaron los usuarios:
+
+```
+H=arte_fuente/usuarios-sheet-v1.jpeg; O=assets/sprites/usuarios
+.venv/bin/python tools/separar_sprites.py armar $H $O/pelado.png --fondo contorno --ref 0 --abajo 0 --costado 1,2,13,14 --espejar-costado --arriba 15
+.venv/bin/python tools/separar_sprites.py armar $H $O/lentes.png --fondo contorno --ref 0 --abajo 4,7 --costado 7 --arriba 8,9,10
+.venv/bin/python tools/separar_sprites.py armar $H $O/violeta.png --fondo contorno --ref 0 --abajo 36,40 --costado 16,17,18,19 --arriba 28,33,35,43
+.venv/bin/python tools/separar_sprites.py armar $H $O/auriculares.png --fondo contorno --ref 0 --abajo 46,55 --costado 48,49,50 --arriba 52,60,61,62,63
+```
+
 ## Pendiente (próximos pasos)
-- Sprites propios de los usuarios (hoy son Gonzalo teñido).
+- Que los usuarios miren al jugador cuando te frenan.
 - César el Polaco como jefe al final del nivel (el sprite ya está en assets/sprites/cesar.png).
 - Al exportar: incluir `data/*` en el filtro de archivos del preset de exportación.
 
