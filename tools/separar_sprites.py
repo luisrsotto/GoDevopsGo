@@ -1,5 +1,5 @@
 """
-Separa una hoja de sprites DESORDENADA (hecha con IA, con el fondo cuadriculado
+Separa una hoja de sprites DESORDENADA (con el fondo cuadriculado
 pintado y los dibujos sin grilla pareja) y arma una hoja prolija de 8x4 cuadros
 de 64x72, igual a la que usa el juego (assets/sprites/gonzalo.png).
 
@@ -18,7 +18,7 @@ Se usa en dos pasos:
      - arriba:  de espaldas                   -> fila 3
      La fila 2 se llena con el costado espejado (mirando a la derecha).
      Si das menos de 8 cuadros, se repiten en orden hasta completar 8.
-     Con --espejar-costado se dan vuelta los de costado (si la IA los dibujó
+     Con --espejar-costado se dan vuelta los de costado (si vienen dibujados
      mirando a la derecha).
 
 Necesita: pip install pillow numpy scipy
