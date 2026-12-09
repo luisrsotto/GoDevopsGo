@@ -26,4 +26,8 @@ window/stretch/aspect="keep"
 
 [rendering]
 
+; Compatibility (OpenGL/WebGL2): necesario para que el juego corra en el navegador.
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+
 textures/canvas_textures/default_texture_filter=0
